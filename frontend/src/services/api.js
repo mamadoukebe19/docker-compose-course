@@ -23,6 +23,7 @@ export const appointmentsAPI = {
   getAppointments: () => api.get('/appointments/'),
   createAppointment: (appointment) => api.post('/appointments/', appointment),
   getDoctors: () => api.get('/appointments/doctors'),
+  getPatients: () => api.get('/appointments/patients'),
 };
 
 export const medicalRecordsAPI = {

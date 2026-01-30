@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Typography, Button, Dialog, DialogTitle, DialogContent, TextField, DialogActions, Card, CardContent, Grid } from '@mui/material';
+import { Container, Typography, Button, Dialog, DialogTitle, DialogContent, TextField, DialogActions, Card, CardContent, Grid, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import { toast } from 'react-toastify';
-import { medicalRecordsAPI } from '../services/api';
+import { medicalRecordsAPI, appointmentsAPI } from '../services/api';
 
 function MedicalRecords() {
   const [records, setRecords] = useState([]);
+  const [patients, setPatients] = useState([]);
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [newRecord, setNewRecord] = useState({
-    patient_id: '',
+    patient_name: '',
     diagnosis: '',
     prescription: '',
     notes: ''
@@ -20,6 +21,7 @@ function MedicalRecords() {
       setUser(JSON.parse(userData));
     }
     loadMedicalRecords();
+    loadPatients();
   }, []);
 
   const loadMedicalRecords = async () => {
@@ -31,12 +33,21 @@ function MedicalRecords() {
     }
   };
 
+  const loadPatients = async () => {
+    try {
+      const response = await appointmentsAPI.getPatients();
+      setPatients(response.data);
+    } catch (error) {
+      console.error('Erreur lors du chargement des patients:', error);
+    }
+  };
+
   const handleSubmit = async () => {
     try {
       await medicalRecordsAPI.createMedicalRecord(newRecord);
       toast.success('Dossier médical créé avec succès');
       setOpen(false);
-      setNewRecord({ patient_id: '', diagnosis: '', prescription: '', notes: '' });
+      setNewRecord({ patient_name: '', diagnosis: '', prescription: '', notes: '' });
       loadMedicalRecords();
     } catch (error) {
       toast.error('Erreur lors de la création du dossier médical');
@@ -90,15 +101,20 @@ function MedicalRecords() {
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>Nouveau dossier médical</DialogTitle>
         <DialogContent>
-          <TextField
-            fullWidth
-            label="ID Patient"
-            type="number"
-            value={newRecord.patient_id}
-            onChange={(e) => setNewRecord({ ...newRecord, patient_id: e.target.value })}
-            margin="normal"
-            helperText="Entrez l'ID du patient"
-          />
+          <FormControl fullWidth margin="normal">
+            <InputLabel>Sélectionner un patient</InputLabel>
+            <Select
+              value={newRecord.patient_name}
+              onChange={(e) => setNewRecord({ ...newRecord, patient_name: e.target.value })}
+              label="Sélectionner un patient"
+            >
+              {patients.map((patient) => (
+                <MenuItem key={patient.id} value={patient.name}>
+                  {patient.name} ({patient.email})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
           <TextField
             fullWidth
             label="Diagnostic"
